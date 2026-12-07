@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Edit, User, Mail, Phone, MapPin, Calendar, Video, Clock } from 'lucide-react';
+import { relatedRow } from '../lib/relatedRow';
 import { supabase } from '../lib/supabase';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
@@ -20,7 +21,7 @@ interface Appointment {
     name: string;
     specialty: string;
   };
-  user?: {
+  profiles?: {
     name: string;
     city: string;
   };
@@ -134,7 +135,11 @@ const Profile: React.FC = () => {
       const { data, error } = await query;
       if (error) throw error;
 
-      setAppointments(data || []);
+      setAppointments((data ?? []).map(row => ({
+        ...row,
+        profiles: 'profiles' in row ? relatedRow(row.profiles) : undefined,
+        doctor: 'doctor' in row ? relatedRow(row.doctor) : undefined,
+      })));
     } catch (error) {
       console.error('Error fetching appointments:', error);
       toast.error('Failed to load appointments');

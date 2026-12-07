@@ -2,17 +2,18 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Users, Calendar, MessageSquare, Settings, Search } from 'lucide-react';
+import { relatedRow } from '../lib/relatedRow';
 import { supabase } from '../lib/supabase';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 
 interface Appointment {
   id: string;
-  user: {
+  user?: {
     name: string;
     email: string;
   };
-  doctor: {
+  doctor?: {
     name: string;
     specialty: string;
   };
@@ -76,7 +77,9 @@ const AdminPanel: React.FC = () => {
         .order('appointment_date', { ascending: false });
 
       if (error) throw error;
-      setAppointments(data||[]);
+      setAppointments((data ?? []).map(({ users, doctors, ...visit }) => ({
+        ...visit, user: relatedRow(users), doctor: relatedRow(doctors),
+      })));
     } catch (error) {
       console.error('Error fetching appointments:', error);
       toast.error('Failed to load appointments');
@@ -188,17 +191,17 @@ const AdminPanel: React.FC = () => {
                         <div className="flex items-center">
                           <div>
                             <div className="text-sm font-medium text-gray-900">
-                              {appointment.user.name}
+                              {appointment.user?.name ?? 'Unknown user'}
                             </div>
                             <div className="text-sm text-gray-500">
-                              {appointment.user.email}
+                              {appointment.user?.email}
                             </div>
                           </div>
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-900">{appointment.doctor.name}</div>
-                        <div className="text-sm text-gray-500">{appointment.doctor.specialty}</div>
+                        <div className="text-sm text-gray-900">{appointment.doctor?.name ?? 'Unknown doctor'}</div>
+                        <div className="text-sm text-gray-500">{appointment.doctor?.specialty}</div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-gray-900">

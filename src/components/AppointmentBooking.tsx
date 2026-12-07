@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { format, addDays, isToday, isTomorrow, isAfter, isBefore, addMinutes } from 'date-fns';
+import { format, addDays, isToday, isTomorrow } from 'date-fns';
 import { Calendar, Clock, Users, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useUserStore, useAppointmentStore } from '../lib/store';
@@ -57,10 +57,12 @@ const AppointmentBooking: React.FC = () => {
 
       const {data: appointments, error} = await getDoctorAppointmentsForDate(selectedDoctor.id, selectedDate);
       if (error) {
-        console.error('Failed to fetch appointments: ', error)
+        setAvailableTimes([]);
+        toast.error('Failed to load appointment times');
+        return;
       }
       // Generate available time slots
-      const takenSlots = appointments?.map(appt => {
+      const takenSlots = (appointments ?? []).map(appt => {
         const start = new Date(appt.appointment_date);
         const end = new Date(start);
         end.setMinutes(end.getMinutes() + appt.duration_minutes);
@@ -80,15 +82,12 @@ const AppointmentBooking: React.FC = () => {
           slot.setHours(hour, minute, 0, 0);
           const slotEnd = new Date(slot);
           slotEnd.setMinutes(slotEnd.getMinutes() + slotDuration);
-          console.log("start, end: ", takenSlots);
           const isTaken = takenSlots.some(({ start, end }) =>
             (slot >= start && slot < end) || (slotEnd > start && slotEnd < end)
           );
-          console.log(slot, slotEnd, isTaken);
           if (!isTaken) {
             slots.push(`${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`);
           }
-          // console.log(slots)
         }
       }
 

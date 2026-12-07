@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import { Users, MapPin, Star, Phone, Mail, Calendar } from 'lucide-react';
+import { Users, MapPin, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getDoctorsByCity } from '../lib/supabase';
 import 'leaflet/dist/leaflet.css';

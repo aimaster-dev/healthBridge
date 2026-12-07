@@ -1,0 +1,13 @@
+.git
+.github
+node_modules
+dist
+coverage
+.env
+.env.*
+*.local
+*.log
+.npmrc
+*.pem
+*.key
+.DS_Store

@@ -5,8 +5,7 @@ import AgoraRTC, {
   ICameraVideoTrack,
   IMicrophoneAudioTrack
 } from 'agora-rtc-react';
-import { Video, Mic, MicOff, VideoOff, PhoneOff, UserCircle } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { UserCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 interface VideoCallProps {
@@ -136,7 +135,10 @@ const VideoCall = ({ channelName, userName, onLeave }: VideoCallProps) => {
       try {
         localAudioTrack?.close();
         localVideoTrack?.close();
-        await client.unpublish([localAudioTrack, localVideoTrack].filter(Boolean));
+        const tracks = [localAudioTrack, localVideoTrack].filter(
+          (track): track is IMicrophoneAudioTrack | ICameraVideoTrack => track !== null
+        );
+        if (tracks.length) await client.unpublish(tracks);
 
         const audioTrack = await AgoraRTC.createMicrophoneAudioTrack({ microphoneId: selectedMicId });
         const videoTrack = await AgoraRTC.createCameraVideoTrack({ cameraId: selectedCameraId });
@@ -195,7 +197,12 @@ const VideoCall = ({ channelName, userName, onLeave }: VideoCallProps) => {
         </select>
         <select onChange={e => {
           setSelectedSpeakerId(e.target.value);
-          client.setPlaybackDevice?.(e.target.value);
+          const device = e.target.value;
+          for (const user of client.remoteUsers) {
+            user.audioTrack?.setPlaybackDevice(device).catch(() => {
+              toast.error('Unable to switch the playback device');
+            });
+          }
         }} value={selectedSpeakerId}>
           {speakers.map(s => <option key={s.deviceId} value={s.deviceId}>{s.label}</option>)}
         </select>
